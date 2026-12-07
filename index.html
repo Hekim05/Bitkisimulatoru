@@ -166,7 +166,7 @@ details.fine{margin-top:12px}details.fine>summary{cursor:pointer;font:600 13px s
    <div class="studio" id="studio">
     <canvas id="cv" role="img" aria-label="Seçilen koşullarda bitkinin görünümü"></canvas>
     <div class="tbar m" id="tbar">
-     <button class="tb tourb" id="tourb">▶ Sesli tanıtım</button><button class="tb" data-tab="bitki" aria-expanded="false">Bitki ▾</button><button class="tb" data-tab="mevsim" aria-expanded="false">Mevsim ▾</button><button class="tb" data-tab="toprak" aria-expanded="false">Toprak ▾</button><button class="tb" data-tab="hava" aria-expanded="false">Hava · su ▾</button><button class="tb" data-tab="ortu" aria-expanded="false">Örtü ▾</button><button class="tb" data-tab="hastalik" aria-expanded="false">Hastalık ▾</button><button class="tb" id="reset">Sıfırla</button><button class="tb" id="dayplay">▶ 24 sa</button><button class="tb" data-tab="paylas" aria-expanded="false">Senaryo ▾</button><button class="tb" id="detb" aria-pressed="false">Ayrıntılar</button>
+     <button class="tb tourb" id="tourb">▶ Sesli tanıtım</button><button class="tb nw" data-tab="pk" aria-expanded="false">Bitki ▾</button><button class="tb nw" data-tab="kos" aria-expanded="false">Koşullar ▾</button><button class="tb nw" data-tab="menu" aria-expanded="false" aria-label="Diğer">☰</button><button class="tb wd" data-tab="bitki" aria-expanded="false">Bitki ▾</button><button class="tb wd" data-tab="mevsim" aria-expanded="false">Mevsim ▾</button><button class="tb wd" data-tab="toprak" aria-expanded="false">Toprak ▾</button><button class="tb wd" data-tab="hava" aria-expanded="false">Hava · su ▾</button><button class="tb wd" data-tab="ortu" aria-expanded="false">Örtü ▾</button><button class="tb wd" data-tab="hastalik" aria-expanded="false">Hastalık ▾</button><button class="tb wd" id="reset">Sıfırla</button><button class="tb wd" id="dayplay">▶ 24 sa</button><button class="tb wd" data-tab="paylas" aria-expanded="false">Senaryo ▾</button><button class="tb wd" id="detb" aria-pressed="false">Ayrıntılar</button>
     </div>
     <div class="tpan m" id="tpan" hidden></div>
     <div class="tour" id="tour" hidden role="dialog" aria-label="Sesli tanıtım">
@@ -221,6 +221,11 @@ body.simple .drum,body.simple .tpan{top:var(--tbh,60px)}body.simple .toast,body.
 #drL.hl,#drR.hl,#res.hl,#tl2.hl{animation:hlf .9s steps(1,end) infinite,hlp2 .9s steps(1,end) infinite}
 @keyframes hlp2{0%{background-color:rgba(0,0,0,.3)}50%{background-color:rgba(57,255,20,.3)}}
 @media (prefers-reduced-motion:reduce){.hl{animation:none!important;outline-color:#39ff14!important;box-shadow:0 0 0 5px rgba(57,255,20,.7)!important}.tb.hl{background:#39ff14!important;color:#062b00!important}}
+.tb.nw{display:none}
+@media(max-width:600px){body.simple .tb.wd{display:none}body.simple .tb.nw{display:inline-flex;align-items:center}body.simple .tbar{flex-wrap:wrap!important;overflow:hidden!important}body.simple .tb.tourb{order:0;flex:1 1 60%;justify-content:center}body.simple [data-tab=menu]{order:1;flex:0 0 52px;justify-content:center}body.simple [data-tab=pk]{order:2;flex:1 1 55%;justify-content:center}body.simple [data-tab=kos]{order:3;flex:1 1 35%;justify-content:center}body.simple .tb{height:44px!important;font-size:14px!important;padding:0 12px!important}body.simple .tb.tourb{padding:0 10px!important}
+ body.simple .drum{top:var(--tbh,60px)!important;bottom:auto!important;height:186px;width:88px!important}
+ .res{padding:6px 10px 7px;gap:2px}.res .r1 b{font-size:12.5px}.res .rk{font-size:11.5px}.res .rv{font-size:20px}.res .rl{font-size:14px;padding:1px 8px}.res .rt,.res .ra{font-size:13.5px}
+ body.simple .tl2{height:56px}body.simple .tlb{width:46px;height:46px}body.simple .studio .ov{bottom:70px!important}}
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
 .ch{border:1px solid var(--ln);border-radius:8px;padding:12px}
 .ch h3{margin:0 0 2px;font:600 13px system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif}.ch p{margin:0 0 6px;font-size:12px;color:var(--mu)}
@@ -334,7 +339,7 @@ N(t+1) = N · λ^(GG/K)</code>Gün-derece modeli. Tuta absoluta: Tb 8,0 °C, K 4
 
 </div>
 <script>
-const APP_VERSION = '2026.12.07-1';
+const APP_VERSION = '2026.12.07-3';
 {
 const $=id=>document.getElementById(id);
 const nf=(x,d=0)=>(+x).toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -903,14 +908,18 @@ const PANELS={
  hastalik:()=>`<h4>Hastalık ve zararlılar · ${PL[pl].ad}</h4><div class="chips">${PL[pl].ag.map(id=>chip('fx','ag_'+id,AG[id].ad,AG[id].lat,act.has('ag_'+id))).join('')}</div><h4>Mücadele</h4><div class="chips">${chip('fx','ipm','IPM mücadele','kültürel+biyolojik',act.has('ipm'))}${chip('fx','temiz','Temiz fide','arka plan yok',act.has('temiz'))}</div>`,
  mevsim:()=>`<h4>Dikim ayı · iklim dikimden itibaren Ankara normallerine göre gün gün ilerler</h4><div class="chips">${AYAD.map((a,i)=>chip('ay',i+1,a,`${Math.round(ANK.Tx[i])}/${Math.round(ANK.Tn[i])} °C`,ay==i+1)).join('')}</div><p style="font-size:12.5px;color:rgba(255,255,255,.7);margin:6px 0">${okPlants(ay).length?AYAD[ay-1]+' dikimine uygun: '+okPlants(ay).map(k=>PL[k].ad).join(', '):AYAD[ay-1]+': açık alanda dikim için uygun bitki yok; örtü altında ıspanak, marul, turp denenebilir.'}</p><h4>Hazır kombinasyonlar</h4><div class="chips">${COMBO.map((c,i)=>chip('combo',i,c[0],'',false)).join('')}</div>`,
  ortu:()=>`<h4>Örtü / koruma yapısı</h4><div class="chips">${Object.entries(COV).map(([k,v])=>chip('cov',k,v.ad,v.sm,cov==k)).join('')}</div><h4>Yönetim</h4><div class="chips">${chip('vent','1','Havalandırma (otomatik)','iç sıcaklık 26 °C’yi aşınca açılır',vent)}</div><p style="font-size:12px;color:rgba(255,255,255,.65);margin:8px 0 0">Yaz: gölge tülü yaprak sıcaklığını ve ışığı düşürür. Güz-kış: eğme sera / akrilik sera geceyi ve gündüzü ısıtır, yağmuru keser, nemi artırır.</p>`,
+ pk:()=>PANELS.bitki()+PANELS.mevsim(),
+ kos:()=>`<h4 style="color:#ffd08a;font-size:13px">TOPRAK</h4>`+PANELS.toprak()+`<h4 style="color:#ffd08a;font-size:13px;margin-top:16px">HAVA · SU</h4>`+PANELS.hava()+`<h4 style="color:#ffd08a;font-size:13px;margin-top:16px">ÖRTÜ</h4>`+PANELS.ortu()+`<h4 style="color:#ffd08a;font-size:13px;margin-top:16px">HASTALIK · ZARARLI</h4>`+PANELS.hastalik(),
+ menu:()=>`<div class="chips" style="flex-direction:column;align-items:stretch">${[['dayplay',$('dayplay').textContent],['reset','Sıfırla'],['tab:paylas','Senaryo kaydet / paylaş'],['detb',$('detb').textContent]].map(([a,t])=>`<button class="chip" data-mact="${a}" style="min-height:50px;font-size:15px">${t}</button>`).join('')}</div>`,
  paylas:()=>`<h4>Bu senaryonun kodu</h4><div class="code" id="codeOut">${enc()}</div><div class="chips"><button class="chip" id="cpy">Kodu kopyala</button></div><p>Kod sayfa adresinin sonunda (#…) da tutulur; claude.ai'deki Paylaş menüsünden kopyalanan bağlantı aynı ekranı açar. Kodu WhatsApp'tan gönderip burada yapıştırarak da açabilirsin.</p><h4>Kod yapıştır</h4><div class="row"><input id="codeIn" placeholder="v1-p0-s1-…" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="chip" id="codeGo">Aç</button></div><h4>Bu cihazda kayıtlı senaryolar</h4><div class="row"><input id="svName" placeholder="Senaryo adı (ör. Mutlukent kil + tuz)" maxlength="40"><button class="chip" id="svBtn">Kaydet</button></div><div class="svl" id="svList">${savedHTML()}</div>`,
  bitki:()=>{const ok=okPlants(ay);return `<h4>${AYAD[ay-1]} dikimine uygun</h4><div class="chips">${ok.length?ok.map(k=>chip('pl',k,PL[k].ad,PL[k].lat,pl==k)).join(''):'<p style="margin:0">Bu ayda açık alan dikimi önerilmez.</p>'}</div><h4>Diğer bitkiler (bu ay için önerilmez)</h4><div class="chips">${Object.keys(PL).filter(k=>!ok.includes(k)).map(k=>chip('pl',k,PL[k].ad,'dikim: '+PW[k].map(m=>AYK[m-1]).join(', '),pl==k)).join('')}</div>`}
 };
 let tab=null;
 function buildPanel(){
  const cnt={toprak:FX.filter(f=>PG.toprak.includes(f[0])&&act.has(f[1])&&f[1]!='tin').length,hava:FX.filter(f=>PG.hava.includes(f[0])&&act.has(f[1])).length,hastalik:PL[pl].ag.filter(id=>act.has('ag_'+id)).length};
- const lab={ortu:'Örtü: '+COV[cov].ad,paylas:'Senaryo',toprak:'Toprak',hava:'Hava · su',hastalik:'Hastalık',mevsim:'Dikim: '+AYAD[ay-1],bitki:PL[pl].ad};
- for(const b of document.querySelectorAll('[data-tab]')){const t=b.dataset.tab;b.setAttribute('aria-expanded',t==tab);b.innerHTML=lab[t]+(cnt[t]?`<b>${cnt[t]}</b>`:'')+' ▾'}
+ const nk=cnt.toprak+cnt.hava+cnt.hastalik+(cov!='yok'?1:0);cnt.kos=nk;
+ const lab={pk:PL[pl].ad+' · '+AYAD[ay-1],kos:'Koşullar',menu:'☰',ortu:'Örtü: '+COV[cov].ad,paylas:'Senaryo',toprak:'Toprak',hava:'Hava · su',hastalik:'Hastalık',mevsim:'Dikim: '+AYAD[ay-1],bitki:PL[pl].ad};
+ for(const b of document.querySelectorAll('[data-tab]')){const t=b.dataset.tab;b.setAttribute('aria-expanded',t==tab);b.innerHTML=lab[t]+(cnt[t]?`<b>${cnt[t]}</b>`:'')+(t=='menu'?'':' ▾')}
  const p=$('tpan');if(!tab){p.hidden=true;return}p.hidden=false;p.innerHTML=PANELS[tab]();
 }
 /* ---- tamburlar ---- */
@@ -1058,7 +1067,8 @@ document.addEventListener('click',e=>{const t=e.target;
  else if(t.dataset.svdel!=null){const a=svGet();a.splice(+t.dataset.svdel,1);svSet(a);$('svList').innerHTML=savedHTML()}
  else{const g=t.closest('[data-goto]');if(g){if(timer)stopPlay();gun=+g.dataset.goto;refresh();$('studio').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});setTimeout(()=>showEv(gun-1,gun),300)}}});
 
-document.addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tab==tb.dataset.tab?null:tb.dataset.tab;buildPanel();return}
+document.addEventListener('click',e=>{const ma=e.target.closest('[data-mact]');if(ma){const a=ma.dataset.mact;tab=null;buildPanel();if(a.startsWith('tab:')){tab=a.slice(4);buildPanel()}else $(a).click();return}
+ const tb=e.target.closest('[data-tab]');if(tb){tab=tab==tb.dataset.tab?null:tb.dataset.tab;buildPanel();return}
  if(tab&&e.target===cv){tab=null;buildPanel();return}
  const b=e.target.closest('[data-pl],[data-ay],[data-fx],[data-combo],[data-cov],[data-vent]');if(!b)return;
  if(b.dataset.cov){cov=b.dataset.cov;const c=COV[cov];toast(cov=='yok'?'Açık tarla':`${c.ad}: ışık %${Math.round(c.tr*100)}, gündüz ${c.dT>0?'+':''}${nf(c.dT,1)} °C, gece +${nf(c.nT,1)} °C`);update();return}
@@ -1074,14 +1084,14 @@ new ResizeObserver(()=>{$('studio').style.setProperty('--tbh',($('tbar').offsetH
 const TOUR=[
  ['#cv','Merhaba. Bu, Bitki Gelişim Simülatörü. Seçtiğiniz bir bitkinin, belirlediğiniz koşullarda dikimden hasada kadar nasıl büyüyeceğini ekranda canlı olarak gösterir.'],
  ['#cv','Amacı, farklı şartlarda yapılan yetiştiriciliğin olası sonuçlarını, bahçede denemeden önce görmektir. Toprağın, suyun, sıcaklığın, ışığın, gübrenin ve hastalıkların bitkiyi nasıl etkilediğini burada izleyebilirsiniz.'],
- ['[data-tab="bitki"],[data-tab="mevsim"]','İlk olarak üstteki düğmelerden bitkiyi ve dikim ayını seçin. Dikim ayına göre Ankara’nın uzun yıllar iklim ortalamaları gün gün işler. O aya uygun bitkiler listenin başında görünür.'],
- ['[data-tab="toprak"],[data-tab="hava"],[data-tab="ortu"],[data-tab="hastalik"]','Toprak, Hava ve su, Örtü ve Hastalık düğmelerine dokunarak koşulları seçin. Birden fazla koşulu birlikte seçebilirsiniz. Örneğin kumlu toprak ile kuraklığı aynı anda deneyebilirsiniz.'],
+ ['[data-tab="bitki"],[data-tab="mevsim"],[data-tab="pk"]','İlk olarak üstteki düğmelerden bitkiyi ve dikim ayını seçin. Dikim ayına göre Ankara’nın uzun yıllar iklim ortalamaları gün gün işler. O aya uygun bitkiler listenin başında görünür.'],
+ ['[data-tab="toprak"],[data-tab="hava"],[data-tab="ortu"],[data-tab="hastalik"],[data-tab="kos"]','Toprak, Hava ve su, Örtü ve Hastalık seçeneklerine (telefonda Koşullar düğmesi) dokunarak koşulları seçin. Birden fazla koşulu birlikte seçebilirsiniz. Örneğin kumlu toprak ile kuraklığı aynı anda deneyebilirsiniz.'],
  ['#drL,#drR','Kenarlardaki şeritler ince ayar içindir. Parmağınızla yukarı aşağı kaydırıp bir değeri ortadaki turuncu çerçeveye getirin. Sonra o satırı sağa sola çekerek değeri artırın ya da azaltın.'],
  ['#tl2','Alttaki turuncu oynat düğmesine basınca bitki gün gün büyür, çiçek açar, meyve verir. Hızı bir kat düğmesinden, adımı Günlük ya da Haftalık düğmesinden değiştirebilirsiniz. Şeridi sürükleyerek istediğiniz güne de gidebilirsiniz.'],
  ['#res','En önemli yer bu karttır. Sezon sonunda beklenen verimi İyi, Orta ya da Zayıf olarak gösterir. Asıl sorunun ne olduğunu ve ne yapmanız gerektiğini sade bir dille yazar.'],
  ['#cv','Kursiyer için faydası şudur: hatayı bahçede değil, ekranda yaparsınız. Yanlış ayda dikimin, aşırı sulamanın, tuzlu toprağın ya da hastalığı ihmal etmenin sonucunu birkaç saniyede görürsünüz. Doğru uygulama ile yanlış uygulama arasındaki farkı karşılaştırırsınız. Böylece bahçede daha az kayıp yaşar, daha bilinçli karar verirsiniz.'],
  ['#res','Önemli bir not: Bu uygulama eğitim amaçlıdır. Gösterdiği verim ve öneriler, bilimsel çalışmalardan sadeleştirilmiş modellere dayanan tahminlerdir; kesin sonuç değildir. Gübre, ilaç ya da sulama kararlarını yalnızca buna bakarak vermeyin; bahçedeki gözleminizle birlikte değerlendirin ve eğitmeninize danışın.'],
- ['#reset,#detb','Her şeyi başa almak için Sıfırla düğmesine dokunun. Eğitmenler için grafikler ve kaynaklar Ayrıntılar düğmesindedir. Şimdi bir bitki seçip deneyebilirsiniz. İyi hasatlar!']];
+ ['#reset,#detb,[data-tab="menu"]','Her şeyi başa almak için Sıfırla düğmesine dokunun; telefonda bu düğme üç çizgili menünün içindedir. Eğitmenler için grafikler ve kaynaklar Ayrıntılar düğmesindedir. Şimdi bir bitki seçip deneyebilirsiniz. İyi hasatlar!']];
 const TS={on:false,i:0,pos:0,paused:false,rate:1,voice:null,timer:0,utt:null};
 const SS=('speechSynthesis' in window)?window.speechSynthesis:null;
 function pickVoice(){if(!SS)return null;const v=SS.getVoices();return v.find(x=>/^tr/i.test(x.lang)&&/google/i.test(x.name))||v.find(x=>/^tr/i.test(x.lang))||null}
